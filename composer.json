@@ -14,13 +14,18 @@
         }
     },
     "require": {
-
+        "php": "~8.5.12",
+        "laravel/framework": "^12.0"
     },
     "extra": {
-	"laravel": {
-	    "providers": [
-		"Tchoblond59\\SSRelay\\SSRelayServiceProvider"
-	    ]
-	}
-    }
+        "laravel": {
+            "providers": [
+                "Tchoblond59\\SSRelay\\SSRelayServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "bash tools/test"
+    },
+    "type": "library"
 }

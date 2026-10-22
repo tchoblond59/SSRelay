@@ -10,8 +10,10 @@ class SSRelayConfig extends Model
 
     public $timestamps = false;
 
+    protected $fillable = ['sensor_id', 'type', 'delay'];
+
     public static function getFromSensor($sensor_id)
     {
-        return SSRelayConfig::where('sensor_id', '=', $sensor_id)->first();
+        return static::firstOrCreate(['sensor_id' => $sensor_id], ['type' => 'default']);
     }
 }

@@ -22,7 +22,7 @@ class SSRelayController extends Controller
     {
         $this->middleware('auth');
     }
-    
+
     public function configureWidget($id)
     {
         $widget = Widget::findOrFail($id);
@@ -34,7 +34,7 @@ class SSRelayController extends Controller
             ->take(10)
             ->get();
         //dd($messages);
-        $ssrelay_config = SSRelayConfig::where('sensor_id', '=', $sensor->id)->first();
+        $ssrelay_config = SSRelayConfig::getFromSensor($sensor->id);
         return view('ssrelay::configwidget')->with(['widget' => $widget,
         'messages' => $messages,
         'ssrelay_config' => $ssrelay_config]);
@@ -48,12 +48,12 @@ class SSRelayController extends Controller
         $message = new MSMessage($sensor->id);
         $message->set($sensor->node_address, $sensor->sensor_address, 'V_STATUS',1);
 
-        $ssrelay_config = SSRelayConfig::where('sensor_id', '=', $sensor->id)->first();
+        $ssrelay_config = SSRelayConfig::getFromSensor($sensor->id);
         if($ssrelay_config->type=="temporisé")
         {
             $message->setMessage('1');
             MqttSender::sendMessage($message);
-            usleep($ssrelay_config->delay * 1000);
+            usleep((int) ($ssrelay_config->delay * 1000));
             $message->setMessage('0');
             MqttSender::sendMessage($message);
         }
@@ -101,7 +101,7 @@ class SSRelayController extends Controller
         $commande->enable = true;
         $commande->save();
 
-        return redirect()->back();        
+        return redirect()->back();
     }
 
     public function update($id)//Widget id
@@ -113,22 +113,18 @@ class SSRelayController extends Controller
         'sensor' => $sensor,
         'ssrelay_config' => $ssrelay_config]);
     }
-    
+
     public function upgrade($id, Request $request)
     {
-        $this->validate($request, ['type' => 'required']);
-        $ssrelay_config = SSRelayConfig::findOrFail($id);
+        $this->validate($request, [
+            'type' => 'required|in:default,temporisé',
+            'delay' => 'required_if:type,temporisé|nullable|integer|min:0',
+        ]);
+        $sensor = Sensor::findOrFail($id);
+        $ssrelay_config = SSRelayConfig::getFromSensor($sensor->id);
         $ssrelay_config->type = $request->type;
-        if($request->type == 'temporisé')
-        {
-            if($request->has('delay') && is_numeric($request->delay))
-            {
-                $ssrelay_config->delay = $request->delay;
-            }
-            else
-            {
-                return redirect()->back()->withErrors(['Le champs délai doit être rempli et de type numerique']);
-            }
+        if ($request->type === 'temporisé') {
+            $ssrelay_config->delay = (int) $request->delay;
         }
         $ssrelay_config->save();
         return redirect()->back();
