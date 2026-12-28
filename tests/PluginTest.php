@@ -45,6 +45,8 @@ class PluginTest extends TestCase
         $this->widget($sensor);
         $config = SSRelayConfig::getFromSensor($sensor->id);
         $this->assertNotSame($sensor->id, $config->id);
+        $this->post('/SSRelay/update/'.$sensor->id, ['type' => 'default'])->assertRedirect('/error/403');
+        auth()->user()->assignRole(\Spatie\Permission\Models\Role::create(['name' => 'tech']));
         $this->post('/SSRelay/update/'.$sensor->id, ['type' => 'temporisé', 'delay' => 100])->assertStatus(302);
         $this->assertDatabaseHas('ssrelay_config', ['id' => $config->id, 'sensor_id' => $sensor->id, 'delay' => 100]);
         $this->postJson('/SSRelay/update/'.$sensor->id, ['type' => 'temporisé', 'delay' => -1])->assertStatus(422);

@@ -4,7 +4,7 @@ namespace PluginTests;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
-use PhpMqtt\Client\MqttClient;
+use PhpMqtt\Client\Contracts\MqttClient;
 
 abstract class TestCase extends \Tests\TestCase
 {
@@ -13,6 +13,8 @@ abstract class TestCase extends \Tests\TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
+        config(['plugins.preview' => false]);
         $client = Mockery::mock(MqttClient::class);
         $client->shouldNotReceive('connect');
         $this->app->instance(MqttClient::class, $client);
