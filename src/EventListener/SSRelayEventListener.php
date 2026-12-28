@@ -18,7 +18,7 @@ final class SSRelayEventListener
         }
         $sensor = Sensor::where('node_address', $event->node_address)
             ->where('sensor_address', $event->sensor_adress)
-            ->whereIn('classname', [SSRelayPlugin::TYPE, SSRelay::class, '\\'.SSRelay::class])->first();
+            ->where('device_type', SSRelayPlugin::TYPE)->first();
         if ($sensor) {
             event(new SSRelayEvent($sensor, $event->valeur));
         }

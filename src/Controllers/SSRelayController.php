@@ -26,8 +26,8 @@ class SSRelayController extends Controller
     private function relay(Sensor $sensor): Relay
     {
         abort_unless(Plugin::isEnabled(SSRelayPlugin::ID), 403);
-        abort_unless($this->devices->supports($sensor->classname)
-            && $this->devices->type($sensor->classname) === SSRelayPlugin::TYPE, 404);
+        abort_unless($this->devices->supports($sensor->device_type)
+            && $this->devices->type($sensor->device_type) === SSRelayPlugin::TYPE, 404);
 
         return $this->devices->resolve($sensor);
     }

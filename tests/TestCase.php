@@ -52,7 +52,7 @@ abstract class TestCase extends \Tests\TestCase
     {
         return \App\Sensor::create([
             'node_address' => 42, 'sensor_address' => $address,
-            'name' => 'Plugin test', 'classname' => $class,
+            'name' => 'Plugin test', 'device_type' => $class,
         ]);
     }
 }

@@ -29,7 +29,7 @@ class PluginTest extends TestCase
 
     public function testDisabledRelayRejectsBothEndpoints(): void
     {
-        $widget = $this->widget($this->sensor(SSRelay::class));
+        $widget = $this->widget($this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE));
         app(\App\Plugins\PluginManager::class)->discover();
         $this->postJson("/dashboard/$widget->dashboard_id/widget/$widget->id/action", ['action' => 'on'])->assertForbidden();
         $this->postJson('/SSRelay/action/toggle', ['id' => $widget->id, 'state' => 'on'])->assertForbidden();
@@ -43,7 +43,7 @@ class PluginTest extends TestCase
     public function testFirstControlCreatesDefaultConfigurationAndPublishesState(): void
     {
         Event::fake([SSRelayEvent::class]);
-        $sensor = $this->sensor(SSRelay::class);
+        $sensor = $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE);
         $widget = $this->widget($sensor);
         $this->expectPublications([['plugin-tests/42/1/1/1/2', '1']]);
         $this->post('/SSRelay/action/toggle', ['id' => $widget->id, 'state' => 'on'])->assertStatus(200);
@@ -53,7 +53,7 @@ class PluginTest extends TestCase
 
     public function testTimedRelayPublishesOnThenOff(): void
     {
-        $sensor = $this->sensor(SSRelay::class);
+        $sensor = $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE);
         $widget = $this->widget($sensor);
         $config = new SSRelayConfig();
         $config->forceFill(['sensor_id' => $sensor->id, 'type' => 'temporisé', 'delay' => 0]);
@@ -66,8 +66,8 @@ class PluginTest extends TestCase
 
     public function testConfigurationUsesSensorIdRatherThanAssumingMatchingConfigurationId(): void
     {
-        $this->sensor(SSRelay::class, 9);
-        $sensor = $this->sensor(SSRelay::class);
+        $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE, 9);
+        $sensor = $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE);
         $this->widget($sensor);
         $config = SSRelayConfig::getFromSensor($sensor->id);
         $this->assertNotSame($sensor->id, $config->id);
@@ -80,14 +80,14 @@ class PluginTest extends TestCase
 
     public function testDeletingSensorConfigurationLeavesOtherSensorsIntact(): void
     {
-        $first = $this->sensor(SSRelay::class);
-        $second = $this->sensor(SSRelay::class, 2);
+        $first = $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE);
+        $second = $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE, 2);
         foreach ([$first, $second] as $sensor) {
             $config = new SSRelayConfig();
             $config->sensor_id = $sensor->id;
             $config->save();
         }
-        SSRelay::findOrFail($first->id)->onDelete();
+        (new \Tchoblond59\SSRelay\SSRelayPlugin())->deviceDeleting('relay', (string) $first->id);
         $this->assertDatabaseMissing('ssrelay_config', ['sensor_id' => $first->id]);
         $this->assertDatabaseHas('ssrelay_config', ['sensor_id' => $second->id]);
     }

@@ -2,11 +2,8 @@
 
 namespace Tchoblond59\SSRelay;
 
-use App\Events\MSMessageEvent;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LaraHome\Contracts\Plugins\PluginInterface;
-use Tchoblond59\SSRelay\EventListener\SSRelayEventListener;
 
 class SSRelayServiceProvider extends ServiceProvider
 {
@@ -25,6 +22,5 @@ class SSRelayServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/routes.php');
         $this->loadMigrationsFrom(__DIR__.'/migrations');
-        Event::listen(MSMessageEvent::class, SSRelayEventListener::class);
     }
 }

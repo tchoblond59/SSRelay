@@ -18,7 +18,7 @@ foreach ($files as $file) {
     }
     $source = file_get_contents($file->getPathname());
     if (preg_match('/^namespace\s+([^;]+);/m', $source, $namespace)
-        && preg_match('/^(?:abstract\s+|final\s+)?class\s+(\w+)/m', $source, $class)) {
+        && preg_match('/^(?:(?:abstract|final|readonly)\s+)*class\s+(\w+)/m', $source, $class)) {
         $classMap[$namespace[1].'\\'.$class[1]] = $file->getPathname();
     }
 }
