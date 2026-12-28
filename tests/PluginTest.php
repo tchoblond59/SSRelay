@@ -9,6 +9,32 @@ use Tchoblond59\SSRelay\Models\SSRelayConfig;
 
 class PluginTest extends TestCase
 {
+    public function testNativeActionWaitsForAnObservedState(): void
+    {
+        $sensor = $this->sensor(\Tchoblond59\SSRelay\SSRelayPlugin::TYPE);
+        $widget = $this->widget($sensor);
+        $device = app(\App\Devices\DeviceRegistry::class)->resolve($sensor);
+        $this->assertNull($device->isOn());
+        $frame = ['node_address' => 42, 'sensor_address' => 1, 'command' => 1,
+            'type' => 2, 'created_at' => '2026-01-02 12:00:00'];
+        \Illuminate\Support\Facades\DB::table('messages')->insert($frame + ['ack' => 0, 'value' => '0']);
+        $this->assertFalse($device->isOn());
+        $this->expectPublications([['plugin-tests/42/1/1/1/2', '1']]);
+        $this->postJson("/dashboard/$widget->dashboard_id/widget/$widget->id/action", ['action' => 'on'])
+            ->assertOk()->assertJsonPath('status', 'sent')->assertJsonStructure(['commandId']);
+        $this->assertFalse($device->isOn());
+        \Illuminate\Support\Facades\DB::table('messages')->insert($frame + ['ack' => 1, 'value' => '1']);
+        $this->assertTrue($device->isOn());
+    }
+
+    public function testDisabledRelayRejectsBothEndpoints(): void
+    {
+        $widget = $this->widget($this->sensor(SSRelay::class));
+        app(\App\Plugins\PluginManager::class)->discover();
+        $this->postJson("/dashboard/$widget->dashboard_id/widget/$widget->id/action", ['action' => 'on'])->assertForbidden();
+        $this->postJson('/SSRelay/action/toggle', ['id' => $widget->id, 'state' => 'on'])->assertForbidden();
+    }
+
     public function testAnonymousControlIsRedirectedToLogin(): void
     {
         $this->post('/SSRelay/action/toggle')->assertRedirect('/login');
