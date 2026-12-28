@@ -25,7 +25,7 @@ final class SSRelayPlugin implements ProvidesWidgets, ProvidesSettings, Provides
 
     public function widgets(): array
     {
-        return [new WidgetDefinition('relay', 'Relais', 'switch', 'switchable')];
+        return [new WidgetDefinition('relay', 'Relais', 'switch', 'switchable', stateKey: 'on')];
     }
 
     public function settingsRoutes(): array

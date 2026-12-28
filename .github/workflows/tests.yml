@@ -1,5 +1,9 @@
 name: Tests
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -23,6 +27,21 @@ jobs:
           coverage: none
       - run: composer install --prefer-dist --no-interaction --no-progress
         working-directory: host
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Build this checkout with the host SDK
+        run: |
+          target=host/vendor/tchoblond59/ssrelay
+          test -d "$target"
+          cp composer.json "$target/"
+          rsync -a --delete resources/ "$target/resources/"
+          rsync -a --delete src/ "$target/src/"
+          cd host
+          composer dump-autoload
+          npm ci
+          npm run build
+          node tools/check-plugin-build.mjs
       - run: vendor/bin/phpunit -c ../phpunit.xml
         working-directory: host
         env:

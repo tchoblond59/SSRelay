@@ -39,7 +39,7 @@ class SSRelayController extends Controller
         $sensor = $widget->sensor;
         $this->relay($sensor);
 
-        return Inertia::render('DeviceSettings', [
+        return Inertia::render('tchoblond59/ssrelay::Settings', [
             'kind' => 'relay',
             'widget' => $widget->only('id', 'sensor_id', 'name', 'dashboard_id'),
             'config' => SSRelayConfig::firstWhere('sensor_id', $sensor->id),
