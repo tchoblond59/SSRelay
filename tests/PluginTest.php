@@ -91,4 +91,14 @@ class PluginTest extends TestCase
         $this->assertDatabaseMissing('ssrelay_config', ['sensor_id' => $first->id]);
         $this->assertDatabaseHas('ssrelay_config', ['sensor_id' => $second->id]);
     }
+
+    public function testFrameDescriptionRequiresASetMessage(): void
+    {
+        $plugin = new \Tchoblond59\SSRelay\SSRelayPlugin();
+        $frame = fn (int $command) => new \LaraHome\Contracts\Messages\MessageFrame(
+            1, 2, $command, 2, 0, '0', $plugin::TYPE
+        );
+        self::assertSame('Relais désactivé', $plugin->describeMessage($frame(1))?->title);
+        self::assertNull($plugin->describeMessage($frame(2)));
+    }
 }
